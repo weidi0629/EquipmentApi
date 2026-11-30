@@ -13,15 +13,17 @@ public class EquipmentController : ControllerBase
     // excercise 2
     private readonly IEquipmentService _service;
     private readonly IAlertService _alertService;
+    private readonly IAiFaultSummaryService _aiService;
 
     private readonly ILogger<EquipmentController> _logger;
 
     public EquipmentController(IEquipmentService service,
-    ILogger<EquipmentController> logger,IAlertService alertService)
+    ILogger<EquipmentController> logger, IAlertService alertService, IAiFaultSummaryService aiService)
     {
         _service = service;
         _logger = logger;
         _alertService = alertService;
+        _aiService = aiService;
     }
 
     [HttpGet]
@@ -121,6 +123,31 @@ public class EquipmentController : ControllerBase
         var errorCount = await _alertService.CountErrorsLast24hAsync(id);
         var alert = await _alertService.ShouldAlertAsync(id);
         return Ok(new { equipmentId = id, errorCount, alert });
+    }
+
+        // AI fault summary
+    [HttpGet("{id}/fault-summary")]
+    public async Task<IActionResult> GetFaultSummary(int id)
+    {
+        var equipment = _service.GetById(id);
+        if (equipment == null)
+        {
+            return NotFound(new { error = "equipment not exist" });
+        }
+
+        var errorLogs = _service.GetLogs(id, page: 1, pageSize: 20)
+            .Where(l => l.Level == "Error")
+            .Select(l => l.Message)
+            .ToList();
+
+        var summary = await _aiService.SummarizeFaultsAsync(equipment.Name, errorLogs);
+
+        return Ok(new FaultSummaryDto
+        {
+            EquipmentId = equipment.Id,
+            EquipmentName = equipment.Name,
+            Summary = summary
+        });
     }
 
 

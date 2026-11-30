@@ -48,6 +48,14 @@ builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 
 builder.Services.AddScoped<IAlertService, AlertService>();
 
+// groq ai service
+// using add instead of new, so won't using up the ports, let httpclient be managed by the framework
+builder.Services.AddHttpClient<IAiFaultSummaryService, GroqAiFaultSummaryService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+
 
 var app = builder.Build();
 
