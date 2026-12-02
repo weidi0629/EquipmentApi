@@ -1,13 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+type Equipment = {
+  id: number
+  name: string
+  status: string | null
+}
+
+const API_URL =
+  'https://equipmentapi-weidi0629-ggdnb6hmezcye7c4.westus3-01.azurewebsites.net/api/Equipment'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [equipments, setEquipments] = useState<Equipment[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch(API_URL)
+      .then((res) => res.json())
+      .then((data) => {
+        setEquipments(data)
+        setLoading(false)
+      })
+  }, [])
+
+  if (loading) return <p>加载中……</p>
 
   return (
     <div style={{ padding: 24 }}>
       <h1>Equipment Dashboard</h1>
-      <p>设备数量：{count}</p>
-      <button onClick={() => setCount(count + 1)}>加一台</button>
+      <ul>
+        {equipments.map((e) => (
+          <li key={e.id}>
+            {e.name} — {e.status}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
