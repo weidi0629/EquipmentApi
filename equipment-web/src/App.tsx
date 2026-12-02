@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import EquipmentRow from './EquipmentRow'
 
 type Equipment = {
   id: number
@@ -29,9 +30,7 @@ function App() {
       <h1>Equipment Dashboard</h1>
       <ul>
         {equipments.map((e) => (
-          <li key={e.id}>
-            {e.name} — {e.status}
-          </li>
+          <EquipmentRow key={e.id} id={e.id} name={e.name} status={e.status} />
         ))}
       </ul>
     </div>
