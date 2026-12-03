@@ -9,9 +9,20 @@ type Props = {
   status: string | null
 }
 
+type LogEntry = {
+  id: number
+  message: string
+  level: string
+  createdAt: string
+  equipmentId: number
+}
+
 function EquipmentRow({ id, name, status }: Props) {
   const [summary, setSummary] = useState('')
   const [loading, setLoading] = useState(false)
+  const [logs, setLogs] = useState<LogEntry[]>([])
+  const [showLogs, setShowLogs] = useState(false)
+  const [logsLoading, setLogsLoading] = useState(false)
 
   function loadSummary() {
     setLoading(true)
@@ -23,13 +34,45 @@ function EquipmentRow({ id, name, status }: Props) {
       })
   }
 
+  function toggleLogs() {
+    if (showLogs) {
+      setShowLogs(false)
+      return
+    }
+    setLogsLoading(true)
+    fetch(`${API_URL}/${id}/logs`)
+      .then((res) => res.json())
+      .then((data) => {
+        setLogs(data)
+        setLogsLoading(false)
+        setShowLogs(true)
+      })
+  }
+
   return (
     <li style={{ marginBottom: 16 }}>
       {name} — {status}{' '}
       <button onClick={loadSummary} disabled={loading}>
         {loading ? '分析中……' : 'AI 故障分析'}
+      </button>{' '}
+      <button onClick={toggleLogs} disabled={logsLoading}>
+        {logsLoading ? '加载中……' : showLogs ? '收起日志' : '查看日志'}
       </button>
       {summary && <p style={{ whiteSpace: 'pre-wrap' }}>{summary}</p>}
+      {showLogs && (
+        <ul>
+          {logs.length === 0 ? (
+            <li>暂无日志</li>
+          ) : (
+            logs.map((log) => (
+              <li key={log.id}>
+                [{log.level}] {log.message} —{' '}
+                {new Date(log.createdAt).toLocaleString()}
+              </li>
+            ))
+          )}
+        </ul>
+      )}
     </li>
   )
 }
