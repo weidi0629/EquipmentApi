@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import EquipmentRow from './EquipmentRow'
+import Login from './Login'
+
 
 type Equipment = {
   id: number
@@ -13,7 +15,8 @@ const API_URL =
 function App() {
   const [equipments, setEquipments] = useState<Equipment[]>([])
   const [loading, setLoading] = useState(true)
-
+  const [token, setToken] = useState('')
+  
   useEffect(() => {
     fetch(API_URL)
       .then((res) => res.json())
@@ -28,6 +31,7 @@ function App() {
   return (
     <div style={{ padding: 24 }}>
       <h1>Equipment Dashboard</h1>
+      {token ? <p>已登录 ✓</p> : <Login onLogin={setToken} />}
       <ul>
         {equipments.map((e) => (
           <EquipmentRow key={e.id} id={e.id} name={e.name} status={e.status} />
