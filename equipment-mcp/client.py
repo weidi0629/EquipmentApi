@@ -13,10 +13,13 @@ async def main():
             for t in tools.tools:
                 print("tool:", t.name, "-", t.description)
 
-            result = await session.call_tool(
-                "get_equipment_status", {"name": "Line7-Drill"}
-            )
-            print("result:", result.content[0].text)
+            result = await session.call_tool("list_equipment", {})
+            print("equipment:", result.content[0].text)
 
+            result = await session.call_tool("get_error_logs", {"equipment_id": 1})
+            print("logs:", result.content[0].text)
+
+            result = await session.call_tool("get_error_logs", {"equipment_id": 999})
+            print("missing:", result.content[0].text)
 
 asyncio.run(main())
