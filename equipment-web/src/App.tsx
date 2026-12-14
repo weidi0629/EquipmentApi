@@ -15,7 +15,7 @@ const API_URL =
 function App() {
   const [equipments, setEquipments] = useState<Equipment[]>([])
   const [loading, setLoading] = useState(true)
-  const [token, setToken] = useState('')
+  const [token, setToken] = useState(localStorage.getItem('token')??'')
   
   useEffect(() => {
     fetch(API_URL)
@@ -26,12 +26,17 @@ function App() {
       })
   }, [])
 
+  function handleLogin(newToken: string) {
+  setToken(newToken)
+  localStorage.setItem('token',newToken)
+  }
+
   if (loading) return <p>加载中……</p>
 
   return (
     <div style={{ padding: 24 }}>
       <h1>Equipment Dashboard</h1>
-      {token ? <p>已登录 ✓</p> : <Login onLogin={setToken} />}
+      {token ? <p>已登录 ✓</p> : <Login onLogin={handleLogin} />}
       <ul>
         {equipments.map((e) => (
           <EquipmentRow key={e.id} id={e.id} name={e.name} status={e.status} />
