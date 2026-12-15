@@ -15,27 +15,41 @@ const API_URL =
 function App() {
   const [equipments, setEquipments] = useState<Equipment[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [token, setToken] = useState(localStorage.getItem('token')??'')
   
+  
+
   useEffect(() => {
-    fetch(API_URL)
-      .then((res) => res.json())
-      .then((data) => {
-        setEquipments(data)
-        setLoading(false)
-      })
+  async function load() {
+    try {
+      const res = await fetch(API_URL)
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      const data = await res.json()
+      setEquipments(data)
+    } catch {
+      // 空 1：失败了，把 error 设成这句话
+      // '加载失败，可能是服务器在启动，请稍后刷新重试'
+      setError('加载失败，可能是服务器在启动，请稍后刷新重试')
+    } finally {
+      setLoading(false)
+     }
+    }
+  load()
   }, [])
 
+
+
   function handleLogin(newToken: string) {
-  setToken(newToken)
-  localStorage.setItem('token',newToken)
+    setToken(newToken)
+    localStorage.setItem('token',newToken)
   }
 
   function handleLogout() {
   // 空 1：把 token 状态清成空字符串
-  setToken('')
+    setToken('')
   // 空 2：把 localStorage 里那份也删掉（方法叫 removeItem，键还是 'token'）
-  localStorage.removeItem('token')
+    localStorage.removeItem('token')
   }
 
   async function handleAdd() {
@@ -50,6 +64,13 @@ function App() {
     body: JSON.stringify({ name: 'Test-Machine', status: 'Normal' }),
   })
 
+  if (res.status === 401) {
+    alert('登录已过期，请重新登录')
+    // 空 3：调用昨天那个清 token 的函数
+    handleLogout()
+    return
+  }
+
   if (!res.ok) {
     alert('添加失败，状态码 ' + res.status)
     return
@@ -61,6 +82,8 @@ function App() {
   }
 
   if (loading) return <p>加载中……</p>
+
+  if (error) return <p style={{ color: 'red' }}>{error}</p>
 
   return (
     <div style={{ padding: 24 }}>
