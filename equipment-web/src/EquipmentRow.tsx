@@ -7,6 +7,8 @@ type Props = {
   id: number
   name: string
   status: string | null
+  canDelete: boolean
+  onDelete: (id: number) => void
 }
 
 type LogEntry = {
@@ -17,7 +19,7 @@ type LogEntry = {
   equipmentId: number
 }
 
-function EquipmentRow({ id, name, status }: Props) {
+function EquipmentRow({ id, name, status, canDelete, onDelete }: Props) {
   const [summary, setSummary] = useState('')
   const [loading, setLoading] = useState(false)
   const [logs, setLogs] = useState<LogEntry[]>([])
@@ -58,6 +60,7 @@ function EquipmentRow({ id, name, status }: Props) {
       <button onClick={toggleLogs} disabled={logsLoading}>
         {logsLoading ? '加载中……' : showLogs ? '收起日志' : '查看日志'}
       </button>
+      {canDelete && <button onClick={() => onDelete(id)}>删除</button>}
       {summary && <p style={{ whiteSpace: 'pre-wrap' }}>{summary}</p>}
       {showLogs && (
         <ul>

@@ -54,12 +54,12 @@ function App() {
 
   async function handleAdd() {
 
-  if (newName.trim() === '') {
+    if (newName.trim() === '') {
       alert('请先输入设备名')
       return
     }
     
-  const res = await fetch(API_URL, {
+    const res = await fetch(API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -67,26 +67,51 @@ function App() {
       'Authorization': `Bearer ${token}`
 
     },
-    body: JSON.stringify({ name: newName, status: 'Normal' }),
-  })
+      body: JSON.stringify({ name: newName, status: 'Normal' }),
+    })
 
-  if (res.status === 401) {
-    alert('登录已过期，请重新登录')
-    // 空 3：调用昨天那个清 token 的函数
-    handleLogout()
-    return
+    if (res.status === 401) {
+      alert('登录已过期，请重新登录')
+        // 空 3：调用昨天那个清 token 的函数
+      handleLogout()
+        return
+    }
+
+    if (!res.ok) {
+      alert('添加失败，状态码 ' + res.status)
+      return
+    }
+
+    const created = await res.json()
+    // 空 2：把 created 加进 equipments 列表的最后
+    setEquipments([...equipments, created])
+    setNewName('')  
   }
 
-  if (!res.ok) {
-    alert('添加失败，状态码 ' + res.status)
-    return
-  }
+  async function handleDelete(id: number) {
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: 'DELETE',
+      headers: {
+        // 空 1：授权头，和 handleAdd 里那行一模一样
+      // 空 1：授权头。键是 Authorization，值是 'Bearer ' 加上 token
+      'Authorization': `Bearer ${token}`
+      },
+    })
 
-  const created = await res.json()
-  // 空 2：把 created 加进 equipments 列表的最后
-  setEquipments([...equipments, created])
-  setNewName('')
-  
+    if (res.status === 401) {
+      alert('登录已过期，请重新登录')
+      handleLogout()
+      return
+    }
+
+    if (!res.ok) {
+      alert('删除失败，状态码 ' + res.status)
+      return
+    }
+
+    // 空 2：把 id 等于这台的从 equipments 里去掉。
+    // 提示：用 filter，留下的条件是 e.id !== id
+    setEquipments(equipments.filter(e => e.id !== id))
   }
 
   if (loading) return <p>加载中……</p>
@@ -112,8 +137,15 @@ function App() {
       )}
       <ul>
         {equipments.map((e) => (
-          <EquipmentRow key={e.id} id={e.id} name={e.name} status={e.status} />
-        ))}
+          <EquipmentRow
+            key={e.id}
+            id={e.id}
+            name={e.name}
+            status={e.status}
+            canDelete={token !== ''}
+            onDelete={handleDelete}
+          />
+  ))}
       </ul>
     </div>
   )
