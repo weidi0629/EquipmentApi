@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
-const LOGIN_URL =
-  'https://equipmentapi-weidi0629-ggdnb6hmezcye7c4.westus3-01.azurewebsites.net/api/Auth/login'
+const LOGIN_URL = import.meta.env.VITE_API_URL + '/Auth/login'
 
 type LoginProps = {
   onLogin: (token: string) => void

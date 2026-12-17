@@ -10,8 +10,7 @@ type Equipment = {
   status: string | null
 }
 
-const API_URL =
-  'https://equipmentapi-weidi0629-ggdnb6hmezcye7c4.westus3-01.azurewebsites.net/api/Equipment'
+const API_URL = import.meta.env.VITE_API_URL + '/Equipment'
 
 function App() {
   const [equipments, setEquipments] = useState<Equipment[]>([])
