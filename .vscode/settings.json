@@ -1,3 +1,5 @@
 {
-    "dotnet.defaultSolution": "SampleApp/SampleApp.sln"
+    "dotnet.defaultSolution": "SampleApp/SampleApp.sln",
+    "appService.defaultWebAppToDeploy": "/subscriptions/00455d22-484b-4996-8a5e-86c547a8f2ce/resourceGroups/rg-equipmentapi/providers/Microsoft.Web/sites/equipmentapi-weidi0629",
+    "appService.deploySubpath": "EquipmentApi/publish"
 }

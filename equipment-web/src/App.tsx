@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import EquipmentRow from './EquipmentRow'
+import EquipmentForm from './EquipmentForm'
 import Login from './Login'
 
 
@@ -17,8 +18,6 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [token, setToken] = useState(localStorage.getItem('token')??'')
-  const [newName, setNewName] = useState('')
-  
 
   useEffect(() => {
   async function load() {
@@ -52,13 +51,8 @@ function App() {
     localStorage.removeItem('token')
   }
 
-  async function handleAdd() {
+  const handleAdd = async (name: string) => {
 
-    if (newName.trim() === '') {
-      alert('请先输入设备名')
-      return
-    }
-    
     const res = await fetch(API_URL, {
     method: 'POST',
     headers: {
@@ -67,7 +61,7 @@ function App() {
       'Authorization': `Bearer ${token}`
 
     },
-      body: JSON.stringify({ name: newName, status: 'Normal' }),
+      body: JSON.stringify({ name: name, status: 'Normal' }),
     })
 
     if (res.status === 401) {
@@ -85,7 +79,6 @@ function App() {
     const created = await res.json()
     // 空 2：把 created 加进 equipments 列表的最后
     setEquipments([...equipments, created])
-    setNewName('')  
   }
 
   async function handleDelete(id: number) {
@@ -124,12 +117,7 @@ function App() {
       {token ? (
           <p>
             已登录 ✓ <button onClick={handleLogout}>退出</button>
-            <input
-              placeholder="新设备名"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-            />
-            <button onClick={handleAdd}>加一台测试设备</button>
+            <EquipmentForm onAdd={handleAdd} />
           </p>
 
         ) : (
