@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 const API_URL =
   'https://equipmentapi-weidi0629-ggdnb6hmezcye7c4.westus3-01.azurewebsites.net/api/Equipment'
@@ -53,7 +54,7 @@ function EquipmentRow({ id, name, status, canDelete, onDelete }: Props) {
 
   return (
     <li style={{ marginBottom: 16 }}>
-      {name} — {status}{' '}
+      <Link to={`/equipment/${id}`}>{name}</Link> — {status}
       <button onClick={loadSummary} disabled={loading}>
         {loading ? '分析中……' : 'AI 故障分析'}
       </button>{' '}
