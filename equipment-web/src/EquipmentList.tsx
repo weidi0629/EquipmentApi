@@ -17,6 +17,8 @@ function EquipmentList() {
     const [error, setError] = useState('')
     const [token, setToken] = useState(localStorage.getItem('token') ?? '')
     const [searchText, setSearchText] = useState('')
+    const [statusFilter, setStatusFilter] = useState('All')
+
     useEffect(() => {
         async function load() {
             try {
@@ -94,7 +96,9 @@ function EquipmentList() {
 
     if (error) return <p style={{ color: 'red' }}>{error}</p>
 
-    const filtered = equipments.filter(e => e.name.toLowerCase().includes(searchText.toLowerCase()))
+    const filtered = equipments.filter(e =>
+      e.name.toLowerCase().includes(searchText.toLowerCase()) &&
+      (statusFilter === 'All' || e.status === statusFilter))
 
     return (
         <div style={{ padding: 24 }}>
@@ -104,6 +108,13 @@ function EquipmentList() {
               onChange={e => setSearchText(e.target.value)}
               placeholder="搜索设备名"
             />
+            
+            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+              <option value="All">全部</option>
+              <option value="Normal">Normal</option>
+              <option value="Error">Error</option>
+            </select>
+
             {token ? (
                 <p>
                     已登录 ✓ <button onClick={handleLogout}>退出</button>
