@@ -30,7 +30,9 @@ function EquipmentDetail() {
     const [logs, setLogs] = useState<LogEntry[]>([])
     const [summary, setSummary] = useState('')
     const [summaryLoading, setSummaryLoading] = useState(false)
-
+    const token = localStorage.getItem('token') ?? ''
+    const [editName, setEditName] = useState('')
+    const [saved, setSaved] = useState(false)
 
 
     useEffect(() => {
@@ -48,6 +50,8 @@ function EquipmentDetail() {
 
                 const data = await res.json()
                 setEquipment(data)
+                // 设定 editName 为 data.name，这样一开始输入框里就有设备名了
+                setEditName(data.name)
                 // 额外：顺便把日志也拿过来
                 const logsRes = await fetch(`${API_URL}/${id}/logs`)
                 if (logsRes.ok) {
@@ -80,6 +84,22 @@ function EquipmentDetail() {
         }
     }
 
+    async function handleSave() {
+        const res = await fetch(`${API_URL}/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ name: editName, status: equipment?.status ?? 'Normal' })
+        })
+        if (res.ok) {
+            setSaved(true)
+            setEquipment({ ...equipment!, name: editName })
+        }
+    }
+
+
     if (loading) return <p>加载中……</p>
     if (error) return <p style={{ color: 'red' }}>{error}</p>
     if (!equipment) return null
@@ -102,6 +122,15 @@ function EquipmentDetail() {
                         </li>
                     ))}
                 </ul>
+            )}
+            {token ? (
+                <div>
+                    <input value={editName} onChange={e => setEditName(e.target.value)} />
+                    <button onClick={handleSave}>保存修改</button>
+                    {saved && <span> 已保存 ✓</span>}
+                </div>
+            ) : (
+                <p>登录后可修改（请回列表页登录）</p>
             )}
             <button onClick={loadSummary} disabled={summaryLoading}>
                 {summaryLoading ? '生成中…' : '查看 AI 摘要'}
