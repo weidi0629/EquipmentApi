@@ -10,6 +10,7 @@ type Props = {
   status: string | null
   canDelete: boolean
   onDelete: (id: number) => void
+  onRename: (id: number, newName: string) => void
 }
 
 type LogEntry = {
@@ -20,12 +21,15 @@ type LogEntry = {
   equipmentId: number
 }
 
-function EquipmentRow({ id, name, status, canDelete, onDelete }: Props) {
+function EquipmentRow({ id, name, status, canDelete, onDelete, onRename }: Props) {
   const [summary, setSummary] = useState('')
   const [loading, setLoading] = useState(false)
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [showLogs, setShowLogs] = useState(false)
   const [logsLoading, setLogsLoading] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [editName, setEditName] = useState('')
+
 
   function loadSummary() {
     setLoading(true)
@@ -52,9 +56,47 @@ function EquipmentRow({ id, name, status, canDelete, onDelete }: Props) {
       })
   }
 
+  async function saveRename() {
+    const token = localStorage.getItem('token') ?? ''
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ name: editName, status: status ?? 'Normal' })
+    })
+
+    if (res.status === 401) {
+      localStorage.removeItem('token')
+      alert('登录已过期，请回列表页重新登录')
+      return
+    }
+    
+    if (res.ok) {
+      onRename(id, editName)
+      setEditing(false)
+    }
+  }
+
+
   return (
     <li style={{ marginBottom: 16 }}>
-      <Link to={`/equipment/${id}`}>{name}</Link> — {status}
+      {editing ? (
+        <>
+          <input value={editName} onChange={e => setEditName(e.target.value)} />
+          <button onClick={saveRename}>保存</button>
+          <button onClick={() => setEditing(false)}>取消</button>
+        </>
+      ) : (
+        <>
+          <Link to={`/equipment/${id}`}>{name}</Link> — {status}
+          {canDelete && (
+            <button onClick={() => { setEditing(true); setEditName(name) }}>改名</button>
+          )}
+        </>
+      )}
+
       <button onClick={loadSummary} disabled={loading}>
         {loading ? '分析中……' : 'AI 故障分析'}
       </button>{' '}

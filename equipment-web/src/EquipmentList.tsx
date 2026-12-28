@@ -92,27 +92,32 @@ function EquipmentList() {
         setEquipments(equipments.filter(e => e.id !== id))
     }
 
+    function handleRename(id: number, newName: string) {
+        setEquipments(equipments.map(e => e.id === id ? { ...e, name: newName } : e))
+    }
+
+
     if (loading) return <p>加载中……</p>
 
     if (error) return <p style={{ color: 'red' }}>{error}</p>
 
     const filtered = equipments.filter(e =>
-      e.name.toLowerCase().includes(searchText.toLowerCase()) &&
-      (statusFilter === 'All' || e.status === statusFilter))
+        e.name.toLowerCase().includes(searchText.toLowerCase()) &&
+        (statusFilter === 'All' || e.status === statusFilter))
 
     return (
         <div style={{ padding: 24 }}>
             <h1>Equipment Dashboard</h1>
             <input
-              value={searchText}
-              onChange={e => setSearchText(e.target.value)}
-              placeholder="搜索设备名"
+                value={searchText}
+                onChange={e => setSearchText(e.target.value)}
+                placeholder="搜索设备名"
             />
-            
+
             <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-              <option value="All">全部</option>
-              <option value="Normal">Normal</option>
-              <option value="Error">Error</option>
+                <option value="All">全部</option>
+                <option value="Normal">Normal</option>
+                <option value="Error">Error</option>
             </select>
 
             {token ? (
@@ -132,6 +137,7 @@ function EquipmentList() {
                         status={e.status}
                         canDelete={token !== ''}
                         onDelete={handleDelete}
+                        onRename={handleRename}
                     />
                 ))}
             </ul>
