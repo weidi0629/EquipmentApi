@@ -486,3 +486,7 @@ equipment.db
 sqlq/
 .env
 pub/
+
+# publish outputs
+EquipmentApi/publish/
+EquipmentApi/publish-new/
