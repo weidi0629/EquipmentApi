@@ -22,7 +22,11 @@ function EquipmentList() {
     useEffect(() => {
         async function load() {
             try {
-                const res = await fetch(API_URL)
+                const url = statusFilter === 'All'
+                    ? API_URL
+                    : `${API_URL}?status=${statusFilter}`
+
+                const res = await fetch(url)
                 if (!res.ok) throw new Error('HTTP ' + res.status)
                 const data = await res.json()
                 setEquipments(data)
@@ -33,7 +37,7 @@ function EquipmentList() {
             }
         }
         load()
-    }, [])
+    }, [statusFilter])
 
     function handleLogin(newToken: string) {
         setToken(newToken)
@@ -102,8 +106,7 @@ function EquipmentList() {
     if (error) return <p style={{ color: 'red' }}>{error}</p>
 
     const filtered = equipments.filter(e =>
-        e.name.toLowerCase().includes(searchText.toLowerCase()) &&
-        (statusFilter === 'All' || e.status === statusFilter))
+        e.name.toLowerCase().includes(searchText.toLowerCase()))
 
     return (
         <div style={{ padding: 24 }}>
