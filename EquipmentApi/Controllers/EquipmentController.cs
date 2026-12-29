@@ -28,15 +28,16 @@ public class EquipmentController : ControllerBase
 
     [HttpGet]
     //public IEnumerable<Equipment> Get() => _service.GetAll(); //ex2
-    public IEnumerable<EquipmentDto> Get()
+    public IEnumerable<EquipmentDto> Get(string? status = null)
     {
         _logger.LogInformation("Get all equipment request received");
 
         //return _service.GetAll();
         //ex5
-        return _service.GetAll().Select(e => new EquipmentDto(e.Id, e.Name, e.Status));
+        return _service.GetAll(status).Select(e => new EquipmentDto(e.Id, e.Name, e.Status));
 
     }
+
     //ex 3
     [HttpGet("/equipment/page")]
     public IActionResult Page()

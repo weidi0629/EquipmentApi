@@ -70,7 +70,7 @@ public class EquipmentService : IEquipmentService
 
         _equipments.Remove(existing);
         return true;
-    }*/  
+    }*/
     // week 1 version 
 
 
@@ -85,9 +85,16 @@ public class EquipmentService : IEquipmentService
         _logger = logger;
     }
 
-    public IEnumerable<Equipment> GetAll()
+    public IEnumerable<Equipment> GetAll(string? status)
     {
-        return _context.Equipment.ToList();
+        var query = _context.Equipment.AsQueryable();
+
+        if (!string.IsNullOrEmpty(status))
+        {
+            query = query.Where(e => e.Status == status);
+        }
+
+        return query.ToList();
     }
 
     public Equipment? GetById(int id)
@@ -126,11 +133,11 @@ public class EquipmentService : IEquipmentService
 
     public IEnumerable<LogEntry> GetLogs(int equipmentId, int page, int pageSize)
     {
-            var query = _context.LogEntries
-            .Where(l => l.EquipmentId == equipmentId)
-            .OrderByDescending(l => l.CreatedAt)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize);
+        var query = _context.LogEntries
+        .Where(l => l.EquipmentId == equipmentId)
+        .OrderByDescending(l => l.CreatedAt)
+        .Skip((page - 1) * pageSize)
+        .Take(pageSize);
 
         _logger.LogInformation("SQL: {Sql}", query.ToQueryString());
 
