@@ -93,6 +93,14 @@ function EquipmentDetail() {
             },
             body: JSON.stringify({ name: editName, status: equipment?.status ?? 'Normal' })
         })
+
+        if (res.status === 401) {
+            localStorage.removeItem('token')
+            alert('登录已过期，请回列表页重新登录')
+            window.location.href = '/'
+            return
+        }
+
         if (res.ok) {
             setSaved(true)
             setEquipment({ ...equipment!, name: editName })
