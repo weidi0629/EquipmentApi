@@ -5,3 +5,9 @@ public record EquipmentDto(
     string Name,
     string? Status
 );
+
+public record EquipmentStatDto(
+    int Id,
+    string Name,
+    int LogCount
+);

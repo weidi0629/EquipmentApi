@@ -97,6 +97,16 @@ public class EquipmentService : IEquipmentService
         return query.ToList();
     }
 
+    public IEnumerable<EquipmentStatDto> GetStats()
+    {
+        return _context.Equipment
+            .Select(e => new EquipmentStatDto(
+                e.Id,
+                e.Name,
+                _context.LogEntries.Count(l => l.EquipmentId == e.Id)))
+            .ToList();
+    }
+
     public Equipment? GetById(int id)
     {
         return _context.Equipment.FirstOrDefault(e => e.Id == id);

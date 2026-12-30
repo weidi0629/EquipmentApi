@@ -38,11 +38,17 @@ public class EquipmentController : ControllerBase
 
     }
 
+    [HttpGet("stats")]
+    public IEnumerable<EquipmentStatDto> GetStats()
+    {
+        return _service.GetStats();
+    }
+
     //ex 3
     [HttpGet("/equipment/page")]
     public IActionResult Page()
         => Content("<h1>设备列表</h1><p>CNC-01</p >", "text/html");
-   
+
     /*  excercise 1
     public IEnumerable<Equipment> Get() => new[]
     {
@@ -126,7 +132,7 @@ public class EquipmentController : ControllerBase
         return Ok(new { equipmentId = id, errorCount, alert });
     }
 
-        // AI fault summary
+    // AI fault summary
     [HttpGet("{id}/fault-summary")]
     public async Task<IActionResult> GetFaultSummary(int id)
     {
