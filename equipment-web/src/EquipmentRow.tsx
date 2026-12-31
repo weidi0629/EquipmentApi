@@ -8,6 +8,7 @@ type Props = {
   id: number
   name: string
   status: string | null
+  logCount: number
   canDelete: boolean
   onDelete: (id: number) => void
   onRename: (id: number, newName: string) => void
@@ -21,7 +22,7 @@ type LogEntry = {
   equipmentId: number
 }
 
-function EquipmentRow({ id, name, status, canDelete, onDelete, onRename }: Props) {
+function EquipmentRow({ id, name, status, logCount, canDelete, onDelete, onRename }: Props) {
   const [summary, setSummary] = useState('')
   const [loading, setLoading] = useState(false)
   const [logs, setLogs] = useState<LogEntry[]>([])
@@ -72,7 +73,7 @@ function EquipmentRow({ id, name, status, canDelete, onDelete, onRename }: Props
       alert('登录已过期，请回列表页重新登录')
       return
     }
-    
+
     if (res.ok) {
       onRename(id, editName)
       setEditing(false)
@@ -96,7 +97,7 @@ function EquipmentRow({ id, name, status, canDelete, onDelete, onRename }: Props
           )}
         </>
       )}
-
+      <span>（{logCount} 条日志）</span>
       <button onClick={loadSummary} disabled={loading}>
         {loading ? '分析中……' : 'AI 故障分析'}
       </button>{' '}

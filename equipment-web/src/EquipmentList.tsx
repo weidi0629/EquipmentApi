@@ -9,6 +9,12 @@ type Equipment = {
     status: string | null
 }
 
+type EquipmentStat = {
+    id: number
+    name: string
+    logCount: number
+}
+
 const API_URL = import.meta.env.VITE_API_URL + '/Equipment'
 
 function EquipmentList() {
@@ -18,6 +24,7 @@ function EquipmentList() {
     const [token, setToken] = useState(localStorage.getItem('token') ?? '')
     const [searchText, setSearchText] = useState('')
     const [statusFilter, setStatusFilter] = useState('All')
+    const [stats, setStats] = useState<EquipmentStat[]>([])
 
     useEffect(() => {
         async function load() {
@@ -38,6 +45,12 @@ function EquipmentList() {
         }
         load()
     }, [statusFilter])
+
+    useEffect(() => {
+        fetch(`${API_URL}/stats`)
+            .then(res => res.json())
+            .then(data => setStats(data))
+    }, [])
 
     function handleLogin(newToken: string) {
         setToken(newToken)
@@ -132,17 +145,21 @@ function EquipmentList() {
                 <Login onLogin={handleLogin} />
             )}
             <ul>
-                {filtered.map((e) => (
-                    <EquipmentRow
-                        key={e.id}
-                        id={e.id}
-                        name={e.name}
-                        status={e.status}
-                        canDelete={token !== ''}
-                        onDelete={handleDelete}
-                        onRename={handleRename}
-                    />
-                ))}
+                {filtered.map((e) => {
+                    const stat = stats.find(s => s.id === e.id)
+                    return (
+                        <EquipmentRow
+                            key={e.id}
+                            id={e.id}
+                            name={e.name}
+                            status={e.status}
+                            logCount={stat?.logCount ?? 0}
+                            canDelete={token !== ''}
+                            onDelete={handleDelete}
+                            onRename={handleRename}
+                        />
+                    )
+                })}
             </ul>
         </div>
     )
